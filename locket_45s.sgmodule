@@ -1,0 +1,17 @@
+#!name=Locket 45s + PTB + AI + Chặn phản hồi
+#!desc=Chặn/sửa phản hồi Remote Config & biên lai RevenueCat, mở video 45s và Photobooth
+
+[General]
+
+[MITM]
+hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com
+
+[Script]
+# 1. Chặn/sửa phản hồi cấu hình Remote Config (quay 45s, Photobooth, AI)
+locket_remote = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-.*, script-path=https://raw.githubusercontent.com/phuttv789/locket_45s/main/locket_45s.js, requires-body=true, max-size=524288, timeout=60
+
+# 2. Xóa ETag Header để tránh dính cache cũ từ máy chủ
+deleteHeader = type=http-request, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/usatalk/shin/main/deleteHeader.js, timeout=60
+
+# 3. Chặn/sửa dữ liệu biên lai thanh toán RevenueCat
+revenuecat = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/usatalk/shin/main/locket_sub.js, requires-body=true, max-size=-1, timeout=60
